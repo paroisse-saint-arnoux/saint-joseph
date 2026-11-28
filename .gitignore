@@ -31,3 +31,5 @@ Thumbs.db
 
 # Métadonnées Windows créées en copiant un fichier téléchargé dans WSL
 *:Zone.Identifier
+Carnets/*
+Diaporama/*
