@@ -12,7 +12,10 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Support\Icons\Heroicon;
 
-/** Textes de la page /don (formulaire de don RGIVE intégré). Réglage `don`. */
+/**
+ * Textes de la page /don (formulaire de don RGIVE intégré), réglage `don`, et réglages liés au don
+ * enregistrés dans `site` : bloc « Faire un don » du bandeau du bas, montant ajouté au total RGIVE.
+ */
 class ManageDon extends SettingsPage
 {
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedHeart;
@@ -27,7 +30,7 @@ class ManageDon extends SettingsPage
 
     protected static ?int $navigationSort = 3;
 
-    protected array $settingKeys = ['don'];
+    protected array $settingKeys = ['don', 'site'];
 
     protected function formComponents(): array
     {
@@ -68,6 +71,19 @@ class ManageDon extends SettingsPage
                         $markdown('don.fiscal.companies', 'Entreprises'),
                     ]),
                     Textarea::make('don.fiscal.note')->label('Note')->rows(2),
+                ]),
+
+                Tab::make('Collecte et bandeau')->icon(Heroicon::OutlinedBanknotes)->schema([
+                    TextInput::make('site.raised_offset')
+                        ->label('Montant à ajouter au total RGIVE')
+                        ->helperText('Dons reçus hors de la campagne RGIVE : ce montant est ajouté au total RGIVE partout où le montant collecté est affiché (clocher de l\'accueil, page de don, page huile).')
+                        ->numeric()->integer()->minValue(0)->suffix('€')->default(0),
+                    Section::make('Bloc « Faire un don » du bandeau en bas des pages')
+                        ->description('Affiché sur toutes les pages, sauf la page de don.')
+                        ->schema([
+                            TextInput::make('site.don_title')->label('Titre du bloc don'),
+                            Textarea::make('site.don_text')->label('Texte du bloc don')->rows(2),
+                        ]),
                 ]),
 
                 Tab::make('Questions')->icon(Heroicon::OutlinedQuestionMarkCircle)->schema([

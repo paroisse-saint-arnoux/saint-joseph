@@ -131,7 +131,6 @@ class InitialContentSeeder extends Seeder
             'description' => "La Paroisse Saint-Arnoux bâtit l'église Saint Joseph et son centre paroissial au Rouret (Alpes-Maritimes). Découvrez le projet et soutenez la construction par un don.",
             'about' => 'Centre paroissial et église Saint Joseph, portés par la Paroisse Saint-Arnoux, Association Diocésaine de Nice, au Rouret (06).',
             'address' => '30 Allée du Pré des Roures · 06650 Le Rouret',
-            'don_url' => '/don',
             'facebook_url' => 'https://www.facebook.com/saint.joseph.le.rouret',
             'linkedin_url' => 'https://www.linkedin.com/company/saint-joseph-le-b%C3%A2tisseur/',
             'useful_links' => [

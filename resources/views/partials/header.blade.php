@@ -1,4 +1,4 @@
-@php $donUrl = $site['don_url'] ?? '/don'; @endphp
+@php $donUrl = route('don', absolute: false); @endphp
 <header class="site-header" id="header">
     <div class="wrap nav-bar">
         <a href="{{ route('home') }}" class="brand">

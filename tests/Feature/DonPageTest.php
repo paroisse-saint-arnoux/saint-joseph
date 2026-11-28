@@ -42,4 +42,20 @@ class DonPageTest extends TestCase
         $this->get('/don')->assertOk()->assertSee('Donnez pour Saint Joseph.')
             ->assertSee('Une seule question ?')->assertDontSee('Mon don peut-il vraiment faire la différence');
     }
+
+    public function test_the_donation_settings_are_on_the_don_page_of_the_admin(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => Role::Editor]));
+        Setting::put('site', [...Setting::get('site', []), 'address' => '30 Allée du Pré des Roures']);
+
+        Livewire::test(ManageDon::class)
+            ->set('data.site.raised_offset', 900000)
+            ->set('data.site.don_title', 'Chaque pierre compte.')
+            ->call('save')->assertHasNoFormErrors();
+
+        Setting::flushCache();
+        $this->assertSame(900000, (int) Setting::get('site.raised_offset'));
+        $this->assertSame('Chaque pierre compte.', Setting::get('site.don_title'));
+        $this->assertSame('30 Allée du Pré des Roures', Setting::get('site.address')); // le reste du réglage site est conservé
+    }
 }

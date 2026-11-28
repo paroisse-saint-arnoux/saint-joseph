@@ -1,5 +1,5 @@
 {{-- Bandeau présent sur toutes les pages : newsletter + don (sans le bloc don si $withDon = false, ex. page /don). --}}
-@php $donUrl = $site['don_url'] ?? '/don'; @endphp
+@php $donUrl = route('don', absolute: false); @endphp
 <section class="engage" id="newsletter">
     <div @class(['wrap engage-grid', 'engage-grid--solo' => ! ($withDon ?? true)])>
         <div class="newsletter-card reveal">

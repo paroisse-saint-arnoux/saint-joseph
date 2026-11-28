@@ -39,9 +39,11 @@ class OilOrderResource extends Resource
 
     protected static ?string $pluralModelLabel = 'commandes d\'huile';
 
-    protected static ?string $navigationLabel = 'Commandes et stocks';
+    protected static ?string $navigationLabel = 'Huile d\'olive';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Huile d\'olive';
+    protected static string|\UnitEnum|null $navigationGroup = 'Opérations spéciales';
+
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $slug = 'huile/commandes';
 

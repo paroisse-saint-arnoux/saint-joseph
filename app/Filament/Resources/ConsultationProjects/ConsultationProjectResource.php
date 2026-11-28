@@ -35,15 +35,12 @@ class ConsultationProjectResource extends Resource
 
     protected static ?string $pluralModelLabel = 'projets de la consultation';
 
-    protected static ?string $navigationLabel = 'Admin de la consultation';
+    /** Pas d'entrée dans le menu : on y accède par le bouton « Administration » de la page Consultation publique archis. */
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $breadcrumb = 'Admin de la consultation';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Consultation';
-
     protected static ?string $slug = 'consultation/projets';
-
-    protected static ?int $navigationSort = 2;
 
     public static function form(Schema $schema): Schema
     {

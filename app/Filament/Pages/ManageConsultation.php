@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Resources\ConsultationProjects\ConsultationProjectResource;
 use App\Models\ConsultationProject;
 use App\Models\Setting;
 use App\Support\Consultation;
@@ -16,15 +17,15 @@ class ManageConsultation extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
-    protected static ?string $navigationLabel = 'Résultats';
+    protected static ?string $navigationLabel = 'Consultation publique archis';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Consultation';
+    protected static string|\UnitEnum|null $navigationGroup = 'Opérations spéciales';
 
-    protected static ?string $title = 'Consultation sur les projets';
+    protected static ?string $title = 'Consultation publique archis';
 
     protected static ?string $slug = 'consultation';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 3;
 
     protected string $view = 'filament.pages.manage-consultation';
 
@@ -51,11 +52,11 @@ class ManageConsultation extends Page
                 ->label('Export Excel')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->action(fn () => response()->download(ConsultationStats::export(), 'consultation-projets-'.now()->format('Y-m-d').'.xlsx')->deleteFileAfterSend()),
-            Action::make('openApp')
-                ->label('Ouvrir l\'application')
-                ->icon('heroicon-o-device-phone-mobile')
+            Action::make('projects')
+                ->label('Administration')
+                ->icon('heroicon-o-cog-6-tooth')
                 ->color('gray')
-                ->url(route('consultation.start'), shouldOpenInNewTab: true),
+                ->url(ConsultationProjectResource::getUrl()),
             Action::make('toggle')
                 ->label($open ? 'Clore la consultation' : 'Rouvrir la consultation')
                 ->icon($open ? 'heroicon-o-lock-closed' : 'heroicon-o-lock-open')

@@ -1,7 +1,7 @@
 @if (app()->isProduction() && filled(config('services.matomo.url')) && filled(config('services.matomo.site_id')))
     @php
         // Adresse de la page de don : sert à reconnaître aussi les liens de don écrits dans les articles.
-        $donUrl = \App\Models\Setting::get('site.don_url') ?: '/don';
+        $donUrl = route('don', absolute: false);
         // Origine du formulaire RGIVE intégré (page /don) : seuls ses messages sont écoutés.
         $rgiveOrigin = rescue(fn () => ($u = parse_url((string) config('services.rgive.form_url')))['scheme'].'://'.$u['host'], null, false);
     @endphp

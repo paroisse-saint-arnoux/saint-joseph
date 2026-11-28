@@ -23,7 +23,7 @@ class HuileController extends Controller
             'goal' => (int) Setting::get('home.collecte.goal', 0),
             'heroImage' => Setting::get('home.hero.image'),
             'projectImage' => Setting::get('home.projet.images.0'),
-            'donUrl' => Setting::get('site.don_url') ?: '/don',
+            'donUrl' => route('don', absolute: false),
             'orderOpen' => OilOrders::isOpen(), // réservation de bouteilles (/commande-huile)
         ])->header('X-Robots-Tag', 'noindex, nofollow');
     }

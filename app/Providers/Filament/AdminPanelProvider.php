@@ -9,7 +9,6 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Navigation\NavigationItem;
 use Filament\Pages\Page;
 use Filament\View\PanelsRenderHook;
 use Filament\Panel;
@@ -44,14 +43,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkMode(false)
             ->sidebarCollapsibleOnDesktop()
             // Ordre du menu : Stats, Contenu, Consultation, Administration.
-            ->navigationGroups(['Stats', 'Contenu', 'Huile d\'olive', 'Consultation', 'Administration'])
-            ->navigationItems([
-                NavigationItem::make('Voir le site')
-                    ->url('/', shouldOpenInNewTab: true)
-                    ->icon('heroicon-o-arrow-top-right-on-square')
-                    ->group('Contenu')
-                    ->sort(100),
-            ])
+            ->navigationGroups(['Stats', 'Contenu', 'Opérations spéciales', 'Administration'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

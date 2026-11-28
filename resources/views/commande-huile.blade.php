@@ -82,7 +82,7 @@
         @elseif (! $available)
             <h2>Toutes les bouteilles ont trouvé preneur<em>&nbsp;!</em></h2>
             <p>Merci pour votre enthousiasme. Vous pouvez toujours soutenir le projet par un don.</p>
-            <a class="btn btn-gold" href="{{ \App\Models\Setting::get('site.don_url') ?: '/don' }}" data-don="commande-huile">Faire un don</a>
+            <a class="btn btn-gold" href="{{ route('don', absolute: false) }}" data-don="commande-huile">Faire un don</a>
         @else
             <p class="eyebrow">Réserver</p>
             <h2>Choisissez vos bouteilles.</h2>

@@ -5,7 +5,7 @@
     $raised = (float) ($collecte['raised'] ?? 0);
     $goal = max((float) ($collecte['goal'] ?? 6000000), 1);
     $goalStones = $goal / 10;
-    $donUrl = $site['don_url'] ?? '/don';
+    $donUrl = route('don', absolute: false);
     $fmt = fn ($n) => number_format($n, 0, ',', ' ');
 @endphp
 <section class="collecte section" id="collecte" data-raised="{{ $raised }}" data-goal="{{ $goal }}">

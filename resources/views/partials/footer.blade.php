@@ -1,5 +1,5 @@
 @php
-    $donUrl = $site['don_url'] ?? '/don';
+    $donUrl = route('don', absolute: false);
     $team = \App\Models\Article::published()->where('category', \App\Enums\Category::Equipe)->ordered()->first();
 @endphp
 <footer class="site-footer">

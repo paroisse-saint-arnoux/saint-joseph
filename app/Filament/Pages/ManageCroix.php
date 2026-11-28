@@ -22,13 +22,13 @@ class ManageCroix extends Page
 
     protected static ?string $navigationLabel = 'Croix du Pape';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Stats';
+    protected static string|\UnitEnum|null $navigationGroup = 'Opérations spéciales';
 
     protected static ?string $title = 'Concours de la Croix du Pape';
 
     protected static ?string $slug = 'croix';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.pages.manage-croix';
 
