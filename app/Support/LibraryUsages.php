@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\LibraryCopy;
 use App\Models\LibraryUsage;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Index des pages qui utilisent les images de la bibliothèque (table library_usages).
@@ -14,6 +15,9 @@ use Illuminate\Support\Arr;
  */
 class LibraryUsages
 {
+    /** Tables de la bibliothèque présentes (mémorisé seulement une fois vrai : elles apparaissent en cours de migration). */
+    private static bool $ready = false;
+
     public static function syncArticle(Article $article): void
     {
         $fields = [
@@ -43,6 +47,12 @@ class LibraryUsages
     /** @param  array<string, array<int, string>>  $pathsByField */
     private static function sync(string $type, ?int $articleId, array $pathsByField): void
     {
+        // Base neuve : le contenu initial est posé avant la création de la bibliothèque, dont la
+        // migration (add_article_images_to_library) recalcule ensuite l'index.
+        if (! self::$ready && ! (self::$ready = Schema::hasTable('library_usages'))) {
+            return;
+        }
+
         $copies = LibraryCopy::whereIn('path', array_merge(...array_values($pathsByField)) ?: ['-'])->get()->keyBy('path');
 
         $wanted = [];
