@@ -41,6 +41,7 @@ class ManageSite extends SettingsPage
 
                 Tab::make('Réseaux & liens')->icon(Heroicon::OutlinedLink)->schema([
                     TextInput::make('site.facebook_url')->label('Page Facebook')->url(),
+                    TextInput::make('site.instagram_url')->label('Compte Instagram')->url(),
                     TextInput::make('site.linkedin_url')->label('Page LinkedIn')->url(),
                     Repeater::make('site.useful_links')
                         ->label('Liens utiles (pied de page)')

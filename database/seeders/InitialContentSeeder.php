@@ -132,6 +132,7 @@ class InitialContentSeeder extends Seeder
             'about' => 'Centre paroissial et église Saint Joseph, portés par la Paroisse Saint-Arnoux, Association Diocésaine de Nice, au Rouret (06).',
             'address' => '30 Allée du Pré des Roures · 06650 Le Rouret',
             'facebook_url' => 'https://www.facebook.com/saint.joseph.le.rouret',
+            'instagram_url' => 'https://www.instagram.com/saintjoseph.lerouret/',
             'linkedin_url' => 'https://www.linkedin.com/company/saint-joseph-le-b%C3%A2tisseur/',
             'useful_links' => [
                 ['label' => 'Paroisse Saint-Arnoux', 'url' => 'https://saint-arnoux.fr/'],

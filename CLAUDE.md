@@ -39,7 +39,7 @@ npm run build                              # build de production dans public/bui
 
 ### Navigation
 - En-tête : **Découvrir** (`/#decouvrir`), **Soutenir** (`/#collecte`), **Le projet** (`/le-projet`), **Faire un don** (toujours **`/don`**, route `don` : tous les boutons de don mènent à la page du site, dans le même onglet ; le réglage « Lien de la page de don » (`site.don_url`) a été supprimé le 28/11/2026, migration `remove_don_url_setting` ; l'adresse de la campagne RGIVE ne sert plus qu'au formulaire intégré, `services.rgive.form_url` / `RGIVE_FORM_URL`). Migration `point_don_links_to_don_page` : liens des réglages et des articles remplacés, lien utile « Plateforme de don du diocèse » retiré (doublon).
-- Pied de page : réseaux sociaux (Facebook, LinkedIn), Qui sommes-nous (→ article de la catégorie Équipe), Contact (`/contact`), liens utiles, mentions légales, confidentialité.
+- Pied de page : réseaux sociaux (Facebook, Instagram — ajouté le 30/11/2026, réglage `site.instagram_url`, migration `add_instagram_url_setting` —, LinkedIn), Qui sommes-nous (→ article de la catégorie Équipe), Contact (`/contact`), liens utiles, mentions légales, confidentialité.
 - Sur **chaque page** : bandeau newsletter + don (`partials/engage.blade.php`).
 
 ### Page d'accueil (tout est éditable dans Admin > Page d'accueil, clé `home` de la table `settings`)
