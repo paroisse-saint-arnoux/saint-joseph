@@ -63,9 +63,9 @@
                 </svg>
 
                 <div class="barwrap">
-                    <div class="barline"><div class="big" id="raisedTxt">0 <small>pierres</small></div><div class="pct" id="pctTxt">0 %</div></div>
+                    <div class="barline"><div class="big" id="raisedTxt">{{ $fmt($raised) }} € <small>collectés</small></div><div class="pct" id="pctTxt">0 %</div></div>
                     <div class="bar"><i id="barFill"></i></div>
-                    <div class="barsub"><span><b>{{ $fmt($raised) }} €</b> collectés</span><span>Objectif : <b>{{ $fmt($goal) }} €</b></span></div>
+                    <div class="barsub"><span id="stonesTxt"><b>{{ $fmt($raised / 10) }}</b> pierres</span><span>Objectif : <b>{{ $fmt($goal) }} €</b></span></div>
                 </div>
 
                 {{-- Apparaît quand on a choisi un niveau ci-dessous --}}

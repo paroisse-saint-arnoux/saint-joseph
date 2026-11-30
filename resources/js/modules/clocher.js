@@ -103,7 +103,7 @@ export function initClocher() {
         const pct = Math.min(total / goalStones, 1);
         $('curCm').textContent = `${fr(total)} pierres`;
         $('barFill').style.width = `${pct * 100}%`;
-        $('raisedTxt').innerHTML = `${fr(base)} <small>pierres</small>`
+        $('stonesTxt').innerHTML = `<b>${fr(base)}</b> pierres`
             + (added ? ` <em>+ ${fr(added)} aujourd'hui&nbsp;!</em>` : '');
         $('pctTxt').textContent = `${Math.round(pct * 100)} %`;
         ['pierres', 'wallPierres'].forEach((id) => { if ($(id)) $(id).textContent = fr(total); });
@@ -129,7 +129,8 @@ export function initClocher() {
         $('barFill').style.width = `${Math.min(raised / goal, 1) * 100}%`;
         bricks.forEach((b, i) => setTimeout(() => b.classList.toggle('set', i < baseBricks), i * 8));
 
-        countUp($('raisedTxt'), base, (v) => `${fr(v)} <small>pierres</small>`);
+        countUp($('raisedTxt'), raised, (v) => `${fr(v)}&nbsp;€ <small>collectés</small>`);
+        countUp($('stonesTxt'), base, (v) => `<b>${fr(v)}</b> pierres`);
         countUp($('pctTxt'), Math.min(raised / goal, 1) * 100, (v) => `${Math.round(v)} %`);
         countUp($('pierres'), base, fr);
         countUp($('wallPierres'), base, fr);

@@ -21,7 +21,8 @@
 .barwrap { position: relative; z-index: 3; margin-top: 6px; }
 .barline {
   display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px;
-  .big { font-family: $font-display; font-size: 2.5rem; color: $gold-soft; line-height: 1; small { font-size: 1rem; color: $cream-dim; } }
+  gap: 12px;
+  .big { font-family: $font-display; font-size: clamp(1.9rem, 7vw, 2.5rem); color: $gold-soft; line-height: 1; small { font-size: 1rem; color: $cream-dim; white-space: nowrap; } }
   .pct { font-family: $font-display; font-size: 1.8rem; color: $cream; }
 }
 .bar {
@@ -118,7 +119,7 @@
 .today-band { transition: opacity .3s; animation: today-glow 1.6s ease-in-out infinite alternate; }
 @keyframes today-glow { from { fill: #E2C97F; } to { fill: #fff3c4; } }
 .wall .brick.today { background: linear-gradient(180deg, #f3d77e, #c5a24b); box-shadow: 0 0 6px rgba(#f3d77e, .9); }
-.barline .big em { display: block; font-style: normal; font-family: $font-body; font-size: 1rem; font-weight: 600; color: $gold; margin-top: 8px; }
+.barsub em { font-style: normal; font-weight: 600; color: $gold; }
 .clocher-give {
   position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap;
   margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba($cream, .16);
