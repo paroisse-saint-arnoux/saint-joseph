@@ -49,5 +49,7 @@
   p.lead { color: $cream-dim; font-size: 1.1rem; max-width: 720px; font-weight: 300; margin: 0; }
   .eyebrow a { color: $gold; &:hover { color: $gold-soft; } }
   .meta { color: $cream-dim; font-size: .86rem; margin-top: 18px; }
+  // Adresse introuvable sous /le-projet (ArticleController::show, routes/web.php)
+  .not-found-notice { display: block; width: fit-content; margin: 0 0 26px; padding: 10px 18px; border: 1px solid rgba($gold-soft, .45); border-radius: 10px; background: rgba($gold, .14); color: $cream; font-size: .95rem; }
   @media (max-width: 760px) { padding: 130px 0 50px; }
 }

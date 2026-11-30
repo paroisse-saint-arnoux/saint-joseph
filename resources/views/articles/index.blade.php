@@ -9,6 +9,9 @@
 @section('content')
     <section class="page-hero">
         <div class="wrap">
+            @if (session('not_found'))
+                <p class="not-found-notice" role="alert">La page que vous cherchez n'a pas été trouvée.</p>
+            @endif
             <span class="eyebrow">Le projet</span>
             <h1>{{ $category ? $category->getLabel() : 'Le projet au fil des jours.' }}</h1>
             <p class="lead">Avancement, architecture, budget, construction et vie de l'équipe : suivez la naissance de l'église Saint Joseph.</p>

@@ -26,8 +26,8 @@ class ArticlePagesTest extends TestCase
     {
         $draft = Article::factory()->draft()->create(['title' => 'Brouillon secret']);
 
-        $this->get($draft->url())->assertNotFound();
-        $this->get($draft->url().'?apercu=mauvais')->assertNotFound();
+        $this->get($draft->url())->assertRedirect('/le-projet/projet');
+        $this->get($draft->url().'?apercu=mauvais')->assertRedirect('/le-projet/projet');
         $this->get($draft->previewUrl())->assertOk()->assertSee('Brouillon secret')->assertSee('noindex');
         $this->get('/le-projet')->assertDontSee('Brouillon secret');
         $this->get('/sitemap.xml')->assertOk()->assertDontSee($draft->slug);
@@ -44,7 +44,25 @@ class ArticlePagesTest extends TestCase
     {
         $article = Article::factory()->create(['published_at' => now()->addDay()]);
 
-        $this->get($article->url())->assertNotFound();
+        $this->get($article->url())->assertRedirect('/le-projet/projet');
+    }
+
+    public function test_unknown_article_redirects_to_its_category_with_a_message(): void
+    {
+        $this->get('/le-projet/architecture/projet-5-apaw')
+            ->assertRedirect('/le-projet/architecture')
+            ->assertSessionHas('not_found');
+        $this->followingRedirects()->get('/le-projet/architecture/projet-5-apaw')
+            ->assertOk()->assertSee("La page que vous cherchez n'a pas été trouvée.", false);
+
+        $this->get('/le-projet/architecture')->assertOk()->assertDontSee('pas été trouvée');
+    }
+
+    public function test_unknown_category_redirects_to_the_article_list(): void
+    {
+        $this->get('/le-projet/architectur')->assertRedirect('/le-projet')->assertSessionHas('not_found');
+        $this->get('/le-projet/inconnue/un-article')->assertRedirect('/le-projet');
+        $this->get('/le-projet/budget/un-article/en-trop')->assertRedirect('/le-projet/budget');
     }
 
     public function test_wrong_category_redirects_to_canonical_url(): void

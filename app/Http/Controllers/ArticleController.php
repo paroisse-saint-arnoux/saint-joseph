@@ -37,12 +37,15 @@ class ArticleController extends Controller
 
     public function show(Request $request, Category $category, string $slug)
     {
-        $article = Article::where('slug', $slug)->firstOrFail();
+        $article = Article::firstWhere('slug', $slug);
 
-        $isPreview = ! $article->isPubliclyVisible();
+        $isPreview = $article && ! $article->isPubliclyVisible();
 
-        // Brouillon : accessible uniquement avec le jeton de prévisualisation (ou connecté à l'admin).
-        abort_if($isPreview && ! auth()->check() && ! hash_equals($article->preview_token, (string) $request->query('apercu')), 404);
+        // Article inexistant, ou brouillon sans le jeton de prévisualisation (ni connexion à l'admin) :
+        // vers la liste de la catégorie, avec un message (on ne dit pas si l'article existe).
+        if (! $article || ($isPreview && ! auth()->check() && ! hash_equals($article->preview_token, (string) $request->query('apercu')))) {
+            return redirect()->route('articles.category', $category)->with('not_found', true);
+        }
 
         // La catégorie a changé : on redirige vers la bonne URL.
         if ($article->category !== $category) {

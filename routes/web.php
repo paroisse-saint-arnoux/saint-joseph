@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Category;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\ContactController;
@@ -34,8 +35,15 @@ Route::domain(parse_url(config('app.short_url'), PHP_URL_HOST))
 Route::get('/', HomeController::class)->name('home');
 
 Route::get('/le-projet', [ArticleController::class, 'index'])->name('articles.index');
-Route::get('/le-projet/{category}', [ArticleController::class, 'index'])->name('articles.category');
-Route::get('/le-projet/{category}/{slug}', [ArticleController::class, 'show'])->name('articles.show');
+Route::get('/le-projet/{category}', [ArticleController::class, 'index'])->whereIn('category', array_column(Category::cases(), 'value'))->name('articles.category');
+Route::get('/le-projet/{category}/{slug}', [ArticleController::class, 'show'])->whereIn('category', array_column(Category::cases(), 'value'))->name('articles.show');
+// Toute autre adresse sous /le-projet (catégorie inconnue, faute de frappe, ancienne adresse) : vers la liste
+// de la catégorie si elle existe, sinon vers tous les articles, avec le message « page non trouvée ».
+Route::get('/le-projet/{path}', function (string $path) {
+    $category = Category::tryFrom(strtok($path, '/'));
+
+    return redirect()->route($category ? 'articles.category' : 'articles.index', $category ? [$category] : [])->with('not_found', true);
+})->where('path', '.+');
 
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
 Route::post('/contact', [ContactController::class, 'send'])->middleware('throttle:5,10,contact')->name('contact.send');
