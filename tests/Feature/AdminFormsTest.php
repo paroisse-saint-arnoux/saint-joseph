@@ -6,10 +6,12 @@ use App\Enums\ArticleStatus;
 use App\Enums\Role;
 use App\Filament\Pages\ManageHome;
 use App\Filament\Resources\Articles\Pages\EditArticle;
+use App\Filament\Resources\Articles\Pages\ListArticles;
 use App\Models\Article;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Filament\Actions\Testing\TestAction;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -21,6 +23,31 @@ class AdminFormsTest extends TestCase
     {
         parent::setUp();
         $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+    }
+
+    public function test_bulk_actions_publish_and_unpublish_selected_articles(): void
+    {
+        $drafts = Article::factory()->draft()->count(2)->create();
+        $other = Article::factory()->draft()->create();
+
+        Livewire::test(ListArticles::class)
+            ->selectTableRecords($drafts->pluck('id')->all())
+            ->callAction(TestAction::make('publish')->table()->bulk())
+            ->assertNotified('2 articles publiés.');
+
+        foreach ($drafts as $article) {
+            $this->assertSame(ArticleStatus::Published, $article->refresh()->status);
+            $this->assertNotNull($article->published_at);
+        }
+        $this->assertSame(ArticleStatus::Draft, $other->refresh()->status);
+
+        Livewire::test(ListArticles::class)
+            ->selectTableRecords([$drafts[0]->id])
+            ->callAction(TestAction::make('unpublish')->table()->bulk())
+            ->assertNotified('1 article repassé en brouillon.');
+
+        $this->assertSame(ArticleStatus::Draft, $drafts[0]->refresh()->status);
+        $this->assertSame(ArticleStatus::Published, $drafts[1]->refresh()->status);
     }
 
     public function test_status_toggle_publishes_and_unpublishes(): void

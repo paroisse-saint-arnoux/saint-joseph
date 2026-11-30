@@ -7,14 +7,17 @@ use App\Enums\Category;
 use App\Filament\Resources\Articles\ArticleResource;
 use App\Models\Article;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 
 class ArticlesTable
 {
@@ -52,8 +55,45 @@ class ArticlesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    self::statusBulkAction(ArticleStatus::Published),
+                    self::statusBulkAction(ArticleStatus::Draft),
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * Publier / dépublier les articles sélectionnés. Chaque article est enregistré un par un
+     * (hooks du modèle : date de publication posée si elle manque, index de la bibliothèque).
+     */
+    private static function statusBulkAction(ArticleStatus $status): BulkAction
+    {
+        $publish = $status === ArticleStatus::Published;
+
+        return BulkAction::make($publish ? 'publish' : 'unpublish')
+            ->label($publish ? 'Publier' : 'Repasser en brouillon')
+            ->icon($publish ? 'heroicon-o-globe-alt' : 'heroicon-o-pencil')
+            ->color($publish ? 'success' : 'warning')
+            ->requiresConfirmation()
+            ->modalHeading($publish ? 'Publier les articles sélectionnés ?' : 'Repasser les articles sélectionnés en brouillon ?')
+            ->modalDescription($publish
+                ? 'Ils seront visibles sur le site (à leur date de publication, ou dès maintenant s’ils n’en ont pas).'
+                : 'Ils ne seront plus visibles sur le site : seul le lien de prévisualisation permettra de les lire.')
+            ->modalSubmitActionLabel($publish ? 'Publier' : 'Repasser en brouillon')
+            ->action(function (Collection $records) use ($status, $publish) {
+                $changed = $records->reject(fn (Article $article) => $article->status === $status)
+                    ->each(fn (Article $article) => $article->update(['status' => $status]))
+                    ->count();
+
+                Notification::make()
+                    ->success()
+                    ->title(match ($changed) {
+                        0 => 'Aucun changement : ces articles étaient déjà '.($publish ? 'publiés.' : 'en brouillon.'),
+                        1 => '1 article '.($publish ? 'publié.' : 'repassé en brouillon.'),
+                        default => $changed.' articles '.($publish ? 'publiés.' : 'repassés en brouillon.'),
+                    })
+                    ->send();
+            })
+            ->deselectRecordsAfterCompletion();
     }
 }
