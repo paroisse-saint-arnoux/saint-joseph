@@ -15,6 +15,11 @@ class LatestArticles extends Widget
 
     protected string $view = 'filament.widgets.latest-articles';
 
+    public static function canView(): bool
+    {
+        return (bool) auth()->user()?->canEditContent();
+    }
+
     protected function getViewData(): array
     {
         return [

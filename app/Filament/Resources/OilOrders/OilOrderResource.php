@@ -31,6 +31,12 @@ use Illuminate\Validation\ValidationException;
 /** Réservations de bouteilles d'huile (/commande-huile) : suivi (à retirer / retirée / annulée), stocks, export Excel. */
 class OilOrderResource extends Resource
 {
+    /** Droit « Ventes » (cases de la fiche utilisateur). */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canSell();
+    }
+
     protected static ?string $model = OilOrder::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
@@ -41,9 +47,9 @@ class OilOrderResource extends Resource
 
     protected static ?string $navigationLabel = 'Huile d\'olive';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Opérations spéciales';
+    protected static string|\UnitEnum|null $navigationGroup = 'Ventes';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $slug = 'huile/commandes';
 

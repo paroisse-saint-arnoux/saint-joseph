@@ -17,7 +17,7 @@ Artisan::command('admin:lien {email?}', function () {
 
     $user = $this->argument('email')
         ? User::firstWhere('email', $this->argument('email'))
-        : User::where('is_active', true)->where('role', 'admin')->orderBy('id')->first();
+        : User::where('is_active', true)->where('is_admin', true)->orderBy('id')->first();
     if (! $user) {
         $this->error('Utilisateur introuvable.');
 

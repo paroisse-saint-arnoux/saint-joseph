@@ -273,9 +273,9 @@ class OilOrders
     /**
      * Par format. `stock` (colonne oil_products.stock) = bouteilles encore disponibles à la réservation, c'est-à-dire
      * le prévisionnel une fois toutes les commandes retirées ; `on_hand` = bouteilles réellement là
-     * (stock initial − bouteilles retirées) = disponibles + à retirer.
+     * (stock initial − bouteilles retirées − vendues à la caisse) = disponibles + à retirer ; `sold` = vendues à la caisse.
      *
-     * @return Collection<int, array{product: OilProduct, stock: int, on_hand: int, reserved: int, collected: int}>
+     * @return Collection<int, array{product: OilProduct, stock: int, on_hand: int, reserved: int, collected: int, sold: int}>
      */
     public static function stockSummary(): Collection
     {
@@ -285,6 +285,7 @@ class OilOrders
             ->groupBy('oil_order_items.product_id', 'oil_orders.status')
             ->get();
 
+        $soldAtTill = Sales::soldByOilProduct();
         $count = fn (int $id, OilOrderStatus $status) => (int) $sold->where('product_id', $id)->where('status', $status->value)->sum('bottles');
 
         return OilProduct::ordered()->get()->map(fn (OilProduct $p) => [
@@ -293,6 +294,7 @@ class OilOrders
             'on_hand' => $p->stock + $count($p->id, OilOrderStatus::Reserved),
             'reserved' => $count($p->id, OilOrderStatus::Reserved),
             'collected' => $count($p->id, OilOrderStatus::Collected),
+            'sold' => $soldAtTill->get($p->id, 0),
         ]);
     }
 
@@ -340,10 +342,10 @@ class OilOrders
         $sheet->setName('Stocks');
         $sheet->setColumnWidth(14, 1);
         $sheet->setColumnWidth(28, 3, 6);
-        $writer->addRow(Row::fromValues(['Format', 'Prix (€)', 'En stock (initial − retirées)', 'À retirer', 'Retirées', 'Après les commandes (disponibles)'], $bold));
+        $writer->addRow(Row::fromValues(['Format', 'Prix (€)', 'En stock (initial − retirées − vendues)', 'À retirer', 'Retirées', 'Vendues à la caisse', 'Après les commandes (disponibles)'], $bold));
         foreach (self::stockSummary() as $row) {
             $writer->addRow(Row::fromValues([
-                $row['product']->label, $row['product']->price_cents / 100, $row['on_hand'], $row['reserved'], $row['collected'], $row['stock'],
+                $row['product']->label, $row['product']->price_cents / 100, $row['on_hand'], $row['reserved'], $row['collected'], $row['sold'], $row['stock'],
             ]));
         }
 

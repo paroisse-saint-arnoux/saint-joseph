@@ -15,6 +15,12 @@ use Filament\Support\Icons\Heroicon;
 /** Suivi de la consultation sur les projets d'architecture : statistiques, commentaires, export Excel (les QR codes sont sous la liste des projets). */
 class ManageConsultation extends Page
 {
+    /** Droit « Administration générale » (cases de la fiche utilisateur). */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isAdmin();
+    }
+
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
     protected static ?string $navigationLabel = 'Consultation publique archis';

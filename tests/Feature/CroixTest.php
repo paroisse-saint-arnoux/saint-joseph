@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Role;
 use App\Filament\Pages\ManageBrevo;
 use App\Filament\Pages\ManageCroix;
 use App\Filament\Widgets\Campaigns;
@@ -166,7 +165,7 @@ class CroixTest extends TestCase
     public function test_admin_pages_show_contest_and_brevo_statistics(): void
     {
         $this->travelTo(Carbon::parse(self::OPEN));
-        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+        $this->actingAs(User::factory()->admin()->create());
         CroixVisitor::create(['token' => 'a', 'source' => 'messe', 'visits' => 3, 'visited_at' => now(), 'signed_up_at' => now()]);
         config(['services.matomo' => ['url' => 'https://matomo.test/', 'site_id' => 3, 'token' => 'secret']]);
 
@@ -209,7 +208,7 @@ class CroixTest extends TestCase
 
     public function test_campaign_sources_need_the_matomo_extension(): void
     {
-        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+        $this->actingAs(User::factory()->admin()->create());
         config(['services.matomo' => ['url' => 'https://matomo.test/', 'site_id' => 3, 'token' => 'secret'], 'services.brevo.key' => null]);
         Http::fake(fn (Request $r) => match ($r['method']) {
             'Referrers.getCampaigns' => Http::response([['label' => 'croix', 'nb_visits' => 24, 'nb_actions' => 40, 'subtable' => [['label' => 'com.google.android.gm', 'nb_visits' => 17]]]]),

@@ -16,6 +16,12 @@ use Laravel\Passport\Token;
  */
 class ConnectClaude extends Page
 {
+    /** Droit « Contenu » (cases de la fiche utilisateur). */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canEditContent();
+    }
+
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
 
     protected static ?string $navigationLabel = 'Connecter Claude';

@@ -5,12 +5,13 @@ namespace Database\Seeders;
 use App\Enums\ArticleFormat;
 use App\Enums\ArticleStatus;
 use App\Enums\Category;
-use App\Enums\Role;
 use App\Models\Article;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Images;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Contenu de départ, repris de l'ancien one-pager (dossier legacy/).
@@ -53,7 +54,10 @@ class InitialContentSeeder extends Seeder
             return;
         }
 
-        User::create(['name' => 'Administrateur', 'email' => mb_strtolower($email), 'role' => Role::Admin, 'is_active' => true]);
+        // Avant la migration replace_user_role_with_permissions (qui tourne après celle-ci), la colonne `role`
+        // tenait lieu de droits : insertion directe, le modèle connaît déjà les nouvelles colonnes.
+        $rights = Schema::hasColumn('users', 'is_admin') ? ['is_admin' => true, 'can_edit_content' => true, 'can_sell' => true] : ['role' => 'admin'];
+        DB::table('users')->insert(['name' => 'Administrateur', 'email' => mb_strtolower($email), 'is_active' => true, 'created_at' => now(), 'updated_at' => now()] + $rights);
     }
 
     private function home(): array

@@ -42,8 +42,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->darkMode(false)
             ->sidebarCollapsibleOnDesktop()
-            // Ordre du menu : Stats, Contenu, Consultation, Administration.
-            ->navigationGroups(['Stats', 'Contenu', 'Opérations spéciales', 'Administration'])
+            // Ordre du menu : Stats, Contenu, Ventes, Opérations spéciales, Administration.
+            ->navigationGroups(['Stats', 'Contenu', 'Ventes', 'Opérations spéciales', 'Administration'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

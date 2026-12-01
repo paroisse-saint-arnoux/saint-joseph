@@ -22,7 +22,9 @@ class UsersTable
             ->columns([
                 TextColumn::make('name')->label('Nom')->searchable()->sortable(),
                 TextColumn::make('email')->label('Email')->searchable()->sortable(),
-                TextColumn::make('role')->label('Rôle')->badge()->color('gray'),
+                TextColumn::make('rights')->label('Droits')->badge()
+                    ->state(fn (User $record) => $record->permissionLabels() ?: ['Statistiques'])
+                    ->color(fn (string $state) => match ($state) { 'Administration' => 'primary', 'Statistiques' => 'gray', default => 'info' }),
                 IconColumn::make('is_active')->label('Actif')->boolean(),
                 TextColumn::make('last_seen_at')->label('Dernière connexion')->sortable()
                     ->since()->dateTimeTooltip('d/m/Y à H:i')->placeholder('Jamais'),

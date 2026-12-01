@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\OilOrderStatus;
-use App\Enums\Role;
 use App\Filament\Resources\OilOrders\Pages\ManageOilOrders;
 use App\Mail\OilOrderMail;
 use App\Models\OilOrder;
@@ -201,7 +200,7 @@ class OilOrderTest extends TestCase
 
     public function test_the_admin_page_lists_orders_and_exports_them(): void
     {
-        $this->actingAs(User::factory()->create(['role' => Role::Editor]));
+        $this->actingAs(User::factory()->seller()->create());
         $order = OilOrders::place(['first_name' => 'Marie', 'last_name' => 'Martin', 'email' => 'm@example.com', 'phone' => '+33612345678'], [$this->small->id => 1]);
 
         $this->get(ManageOilOrders::getUrl())->assertOk()->assertSee('Commandes d\'huile')->assertSee('H-001')->assertSee('Marie Martin');
@@ -255,7 +254,7 @@ class OilOrderTest extends TestCase
 
     public function test_an_order_can_be_edited_in_the_admin_with_the_stock_and_the_reduced_price(): void
     {
-        $this->actingAs(User::factory()->create(['role' => Role::Admin, 'is_active' => true]));
+        $this->actingAs(User::factory()->admin()->create(['is_active' => true]));
         $order = OilOrders::place(['first_name' => 'Marie', 'last_name' => 'Martin', 'email' => 'm@example.com', 'phone' => '+33612345678'],
             [$this->small->id => 2, $this->large->id => 1]);
 

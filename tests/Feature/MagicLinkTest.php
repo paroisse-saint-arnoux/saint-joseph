@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Role;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Mail\MagicLinkMail;
 use App\Models\User;
@@ -101,10 +100,10 @@ class MagicLinkTest extends TestCase
     public function test_new_user_receives_an_invitation_link(): void
     {
         Mail::fake();
-        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+        $this->actingAs(User::factory()->admin()->create());
 
         Livewire::test(CreateUser::class)
-            ->fillForm(['name' => 'Marie', 'email' => 'marie@example.org', 'role' => 'editor', 'is_active' => true])
+            ->fillForm(['name' => 'Marie', 'email' => 'marie@example.org', 'can_edit_content' => true, 'is_active' => true])
             ->call('create')
             ->assertHasNoFormErrors();
 

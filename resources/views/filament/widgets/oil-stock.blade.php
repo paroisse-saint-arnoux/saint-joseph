@@ -30,7 +30,7 @@
                 <h3>{{ $row['product']->label }} · {{ OilOrders::money($row['product']->price_cents) }}</h3>
                 <b>{{ $row['on_hand'] }}</b>
                 <span>en stock</span>
-                <small>{{ $row['collected'] }} retirée{{ $row['collected'] > 1 ? 's' : '' }} · {{ $row['reserved'] }} à retirer</small>
+                <small>{{ $row['collected'] }} retirée{{ $row['collected'] > 1 ? 's' : '' }} · {{ $row['reserved'] }} à retirer{{ $row['sold'] ? ' · '.$row['sold'].' vendue'.($row['sold'] > 1 ? 's' : '').' en caisse' : '' }}</small>
                 <small @class(['oil-after', 'out' => $row['stock'] === 0])>Après les commandes&nbsp;: <strong>{{ $row['stock'] }}</strong>{{ $row['stock'] === 0 ? ' (épuisé)' : '' }}</small>
             </div>
         @endforeach

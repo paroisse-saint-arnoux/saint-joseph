@@ -24,7 +24,7 @@ class McpTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
-        $this->user = User::factory()->create();
+        $this->user = User::factory()->editor()->create();
     }
 
     public function test_create_article_is_a_draft_with_author_and_admin_link(): void

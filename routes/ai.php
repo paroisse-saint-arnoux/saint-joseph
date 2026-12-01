@@ -11,4 +11,4 @@ Route::middleware('throttle:10,1,oauth')->group(function () {
 
 // Serveur MCP : https://saint-joseph.saint-arnoux.fr/mcp
 Mcp::web('/mcp', SiteServer::class)
-    ->middleware(['auth:api', 'active', 'throttle:120,1,mcp']);
+    ->middleware(['auth:api', 'active', 'content', 'throttle:120,1,mcp']);

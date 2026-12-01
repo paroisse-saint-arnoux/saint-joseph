@@ -12,6 +12,12 @@ use Filament\Support\Icons\Heroicon;
 
 class ManageSite extends SettingsPage
 {
+    /** Droit « Contenu » (cases de la fiche utilisateur). */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canEditContent();
+    }
+
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
     protected static ?string $navigationLabel = 'Autres textes du site';

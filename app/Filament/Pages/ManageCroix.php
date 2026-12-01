@@ -18,6 +18,12 @@ use Illuminate\Support\Carbon;
 /** Concours S.O.S Calvaires « Que va devenir la Croix du Pape ? » : suivi de la page /croix (visites → coordonnées → vote). */
 class ManageCroix extends Page
 {
+    /** Droit « Administration générale » (cases de la fiche utilisateur). */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isAdmin();
+    }
+
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedMegaphone;
 
     protected static ?string $navigationLabel = 'Croix du Pape';

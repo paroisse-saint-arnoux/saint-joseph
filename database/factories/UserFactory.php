@@ -33,6 +33,24 @@ class UserFactory extends Factory
         ];
     }
 
+    /** Administration générale (tous les droits). */
+    public function admin(): static
+    {
+        return $this->state(fn () => ['is_admin' => true, 'can_edit_content' => true, 'can_sell' => true]);
+    }
+
+    /** Textes, articles, bibliothèque d'images. */
+    public function editor(): static
+    {
+        return $this->state(fn () => ['can_edit_content' => true]);
+    }
+
+    /** Ventes seulement (caisse, goodies, huile). */
+    public function seller(): static
+    {
+        return $this->state(fn () => ['can_sell' => true]);
+    }
+
     /**
      * Indicate that the model's email address should be unverified.
      */

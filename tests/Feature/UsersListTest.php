@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Role;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,7 +15,7 @@ class UsersListTest extends TestCase
 
     public function test_admin_visits_record_the_last_connection_at_most_every_five_minutes(): void
     {
-        $admin = User::factory()->create(['role' => Role::Admin]);
+        $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)->get('/admin')->assertOk();
         $first = $admin->refresh()->last_seen_at;
@@ -33,8 +32,8 @@ class UsersListTest extends TestCase
 
     public function test_claude_connector_use_is_recorded_and_shown(): void
     {
-        $admin = User::factory()->create(['role' => Role::Admin, 'name' => 'Admin']);
-        $editor = User::factory()->create(['name' => 'Marie']);
+        $admin = User::factory()->admin()->create(['name' => 'Admin']);
+        $editor = User::factory()->editor()->create(['name' => 'Marie']);
 
         Passport::actingAs($editor, ['mcp:use']);
         $this->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list'])->assertOk();

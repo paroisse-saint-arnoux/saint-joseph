@@ -25,6 +25,12 @@ use Illuminate\Support\Facades\Storage;
  */
 class LibraryImageResource extends Resource
 {
+    /** Droit « Contenu » (cases de la fiche utilisateur). */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canEditContent();
+    }
+
     protected static ?string $model = LibraryImage::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;

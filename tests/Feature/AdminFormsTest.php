@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\ArticleStatus;
-use App\Enums\Role;
 use App\Filament\Pages\ManageHome;
 use App\Filament\Resources\Articles\Pages\EditArticle;
 use App\Filament\Resources\Articles\Pages\ListArticles;
@@ -22,7 +21,7 @@ class AdminFormsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->actingAs(User::factory()->create(['role' => Role::Admin]));
+        $this->actingAs(User::factory()->admin()->create());
     }
 
     public function test_bulk_actions_publish_and_unpublish_selected_articles(): void

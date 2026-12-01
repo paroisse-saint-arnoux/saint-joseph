@@ -14,7 +14,6 @@ use App\Models\Article;
 use App\Models\LibraryImage;
 use App\Models\LibraryUsage;
 use App\Models\Setting;
-use App\Enums\Role;
 use App\Models\User;
 use App\Support\ImageInfo;
 use App\Support\Images;
@@ -41,7 +40,7 @@ class LibraryTest extends TestCase
         parent::setUp();
         Storage::fake('public');
         Storage::fake('local');
-        $this->user = User::factory()->create(['role' => Role::Admin]);
+        $this->user = User::factory()->admin()->create();
         $this->actingAs($this->user);
     }
 

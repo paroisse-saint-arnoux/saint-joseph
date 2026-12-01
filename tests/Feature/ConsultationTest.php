@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Role;
 use App\Filament\Pages\ManageConsultation;
 use App\Filament\Resources\ConsultationProjects\Pages\ListConsultationProjects;
 use App\Models\ConsultationParticipant;
@@ -185,7 +184,7 @@ class ConsultationTest extends TestCase
         $this->assertSame(1, $stats[$projects[0]->id]['distribution'][-2]);
         $this->assertSame(['participants' => 2, 'voters' => 2, 'complete' => 0, 'votes' => 4, 'comments' => 2], ConsultationStats::totals());
 
-        $this->actingAs(User::factory()->create(['role' => Role::Editor]));
+        $this->actingAs(User::factory()->admin()->create());
         $this->get('/admin/consultation')->assertOk()->assertSee('Résultats par projet')->assertSee('Avis de a@example.com')->assertSee('<svg', false);
 
         Livewire::test(ManageConsultation::class)->callAction('export')->assertFileDownloaded('consultation-projets-'.now()->format('Y-m-d').'.xlsx');
@@ -222,13 +221,13 @@ class ConsultationTest extends TestCase
         $this->assertSame(1, $rows[0]['count']);
         $this->assertSame(1, ConsultationStats::totals()['votes']);
 
-        $this->actingAs(User::factory()->create(['role' => Role::Editor]));
+        $this->actingAs(User::factory()->admin()->create());
         $this->get('/admin/consultation')->assertOk()->assertSee($projects[0]->name)->assertSee('retiré du vote')->assertSee('Superbe');
     }
 
     public function test_admin_can_close_the_consultation_and_download_posters(): void
     {
-        $this->actingAs(User::factory()->create(['role' => Role::Editor]));
+        $this->actingAs(User::factory()->admin()->create());
 
         Livewire::test(ManageConsultation::class)->callAction('toggle');
         $this->assertFalse(Consultation::isOpen());

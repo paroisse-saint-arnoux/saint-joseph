@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\Role;
 use App\Filament\Pages\ManageDon;
 use App\Models\Setting;
 use App\Models\User;
@@ -29,7 +28,7 @@ class DonPageTest extends TestCase
 
     public function test_the_texts_are_editable_in_the_admin(): void
     {
-        $this->actingAs(User::factory()->create(['role' => Role::Editor]));
+        $this->actingAs(User::factory()->editor()->create());
 
         Livewire::test(ManageDon::class)
             ->set('data.don.hero.title', 'Donnez pour Saint Joseph.')
@@ -45,7 +44,7 @@ class DonPageTest extends TestCase
 
     public function test_the_donation_settings_are_on_the_don_page_of_the_admin(): void
     {
-        $this->actingAs(User::factory()->create(['role' => Role::Editor]));
+        $this->actingAs(User::factory()->editor()->create());
         Setting::put('site', [...Setting::get('site', []), 'address' => '30 Allée du Pré des Roures']);
 
         Livewire::test(ManageDon::class)

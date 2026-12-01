@@ -43,7 +43,7 @@ class ArticleController extends Controller
 
         // Article inexistant, ou brouillon sans le jeton de prévisualisation (ni connexion à l'admin) :
         // vers la liste de la catégorie, avec un message (on ne dit pas si l'article existe).
-        if (! $article || ($isPreview && ! auth()->check() && ! hash_equals($article->preview_token, (string) $request->query('apercu')))) {
+        if (! $article || ($isPreview && ! auth()->user()?->canEditContent() && ! hash_equals($article->preview_token, (string) $request->query('apercu')))) {
             return redirect()->route('articles.category', $category)->with('not_found', true);
         }
 

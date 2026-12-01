@@ -37,7 +37,7 @@ class ArticlePagesTest extends TestCase
     {
         $draft = Article::factory()->draft()->create();
 
-        $this->actingAs(User::factory()->create())->get($draft->url())->assertOk();
+        $this->actingAs(User::factory()->editor()->create())->get($draft->url())->assertOk();
     }
 
     public function test_scheduled_article_is_hidden_until_its_date(): void

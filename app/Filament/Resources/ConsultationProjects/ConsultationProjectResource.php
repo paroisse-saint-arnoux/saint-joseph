@@ -27,6 +27,12 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 /** Projets finalistes soumis à la consultation (photo de la maquette, architecte). */
 class ConsultationProjectResource extends Resource
 {
+    /** Droit « Administration générale » (cases de la fiche utilisateur). */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isAdmin();
+    }
+
     protected static ?string $model = ConsultationProject::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingLibrary;

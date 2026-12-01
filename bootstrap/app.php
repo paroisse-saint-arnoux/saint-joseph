@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserCanEditContent;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -14,7 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['active' => EnsureUserIsActive::class]);
+        $middleware->alias(['active' => EnsureUserIsActive::class, 'content' => EnsureUserCanEditContent::class]);
         // Derrière Traefik en développement (docker-compose.yml) : TRUSTED_PROXIES=*. Non défini en production.
         if (filled($proxies = env('TRUSTED_PROXIES'))) {
             $middleware->trustProxies(at: $proxies === '*' ? '*' : explode(',', $proxies));

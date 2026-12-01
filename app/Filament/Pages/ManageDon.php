@@ -18,6 +18,12 @@ use Filament\Support\Icons\Heroicon;
  */
 class ManageDon extends SettingsPage
 {
+    /** Droit « Contenu » (cases de la fiche utilisateur). */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canEditContent();
+    }
+
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedHeart;
 
     protected static ?string $navigationLabel = 'Page de don';

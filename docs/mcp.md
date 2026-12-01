@@ -34,6 +34,7 @@ La même page de l'admin liste les connexions de l'utilisateur et permet de les 
 - **Middlewares sur `/mcp`** :
   - `auth:api` : jeton OAuth obligatoire ;
   - `active` (`App\Http\Middleware\EnsureUserIsActive`) : un utilisateur désactivé dans l'admin perd l'accès immédiatement. Le middleware enregistre aussi la dernière utilisation (`last_mcp_at`, colonne « Claude » de la liste des utilisateurs) ;
+  - `content` (`App\Http\Middleware\EnsureUserCanEditContent`) : droit « Contenu » ou « Administration générale » exigé (un compte limité aux ventes reçoit une erreur 403) ;
   - `throttle:120,1,mcp` : 120 appels par minute.
 - **Jetons** (`AppServiceProvider`) :
   - jeton d'accès valable 7 jours, renouvelé automatiquement par Claude pendant 1 an ;

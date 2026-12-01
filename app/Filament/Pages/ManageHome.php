@@ -15,6 +15,12 @@ use Filament\Support\Icons\Heroicon;
 
 class ManageHome extends SettingsPage
 {
+    /** Droit « Contenu » (cases de la fiche utilisateur). */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canEditContent();
+    }
+
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
 
     protected static ?string $navigationLabel = 'Page d\'accueil';

@@ -85,7 +85,7 @@ Route::post('/commande-huile', [OilOrderController::class, 'store'])->middleware
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 // Admin : bibliothèque d'images (hors /admin, où Filament capte /admin/bibliotheque/{id}).
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'content'])->group(function () {
     Route::get('/bibliotheque/archive', LibraryArchiveController::class)->name('library.archive');
     Route::get('/bibliotheque/recherche', LibrarySearchController::class)->name('library.search');
 });

@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -16,7 +15,7 @@ use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 use Laravel\Passport\Token;
 
-#[Fillable(['name', 'email', 'role', 'is_active'])]
+#[Fillable(['name', 'email', 'is_admin', 'can_edit_content', 'can_sell', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser, OAuthenticatable
 {
@@ -25,7 +24,9 @@ class User extends Authenticatable implements FilamentUser, OAuthenticatable
 
     // Valeurs par défaut de la base, aussi sur un modèle tout juste créé.
     protected $attributes = [
-        'role' => 'editor',
+        'is_admin' => false,
+        'can_edit_content' => false,
+        'can_sell' => false,
         'is_active' => true,
     ];
 
@@ -34,7 +35,9 @@ class User extends Authenticatable implements FilamentUser, OAuthenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'role' => Role::class,
+            'is_admin' => 'boolean',
+            'can_edit_content' => 'boolean',
+            'can_sell' => 'boolean',
             'is_active' => 'boolean',
             'last_seen_at' => 'datetime',
             'last_mcp_at' => 'datetime',
@@ -78,9 +81,32 @@ class User extends Authenticatable implements FilamentUser, OAuthenticatable
             ->exists();
     }
 
+    /** Administration générale : tout l'admin, y compris les utilisateurs et les opérations spéciales. */
     public function isAdmin(): bool
     {
-        return $this->role === Role::Admin;
+        return $this->is_admin;
+    }
+
+    /** Textes du site, articles, bibliothèque d'images, connecteur Claude et API. */
+    public function canEditContent(): bool
+    {
+        return $this->is_admin || $this->can_edit_content;
+    }
+
+    /** Ventes : caisse, goodies (articles, prix, stocks), huile d'olive, encaissements et exports. */
+    public function canSell(): bool
+    {
+        return $this->is_admin || $this->can_sell;
+    }
+
+    /** « Administration, Contenu, Ventes », pour la liste des utilisateurs. */
+    public function permissionLabels(): array
+    {
+        return array_keys(array_filter([
+            'Administration' => $this->is_admin,
+            'Contenu' => $this->can_edit_content && ! $this->is_admin,
+            'Ventes' => $this->can_sell && ! $this->is_admin,
+        ]));
     }
 
     public function canAccessPanel(Panel $panel): bool
