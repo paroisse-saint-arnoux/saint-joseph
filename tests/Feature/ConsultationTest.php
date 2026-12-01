@@ -210,6 +210,22 @@ class ConsultationTest extends TestCase
         $this->assertSame('Avis de a@example.com', $sheets['Réponses'][1][9]);
     }
 
+    public function test_results_keep_projects_withdrawn_from_the_vote(): void
+    {
+        $projects = ConsultationProject::ordered()->get();
+        $p = ConsultationParticipant::create(['email' => 'a@example.com', 'token' => 'a']);
+        ConsultationVote::create(['participant_id' => $p->id, 'project_id' => $projects[0]->id, 'overall' => 2, 'comment' => 'Superbe']);
+        ConsultationProject::query()->update(['is_active' => false]);
+
+        $rows = ConsultationStats::projects();
+        $this->assertSame([$projects[0]->id], $rows->pluck('project.id')->all());
+        $this->assertSame(1, $rows[0]['count']);
+        $this->assertSame(1, ConsultationStats::totals()['votes']);
+
+        $this->actingAs(User::factory()->create(['role' => Role::Editor]));
+        $this->get('/admin/consultation')->assertOk()->assertSee($projects[0]->name)->assertSee('retiré du vote')->assertSee('Superbe');
+    }
+
     public function test_admin_can_close_the_consultation_and_download_posters(): void
     {
         $this->actingAs(User::factory()->create(['role' => Role::Editor]));

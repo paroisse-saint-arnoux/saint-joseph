@@ -24,7 +24,7 @@ class ConsultationStats
     /** @return array{participants: int, voters: int, complete: int, votes: int, comments: int} */
     public static function totals(): array
     {
-        $activeIds = ConsultationProject::ordered()->pluck('id');
+        $activeIds = ConsultationProject::forResults()->pluck('id');
         $overall = ConsultationVote::query()->whereNotNull('overall')->whereIn('project_id', $activeIds);
 
         return [
@@ -46,7 +46,7 @@ class ConsultationStats
     {
         $votes = ConsultationVote::query()->get()->groupBy('project_id');
 
-        return ConsultationProject::ordered()->get()->map(function (ConsultationProject $project) use ($votes) {
+        return ConsultationProject::forResults()->get()->map(function (ConsultationProject $project) use ($votes) {
             $projectVotes = $votes->get($project->id, collect());
             $overall = $projectVotes->pluck('overall')->filter(fn ($v) => $v !== null);
             $distribution = collect([-2, -1, 0, 1, 2])->mapWithKeys(fn ($v) => [$v => $overall->filter(fn ($o) => $o === $v)->count()]);

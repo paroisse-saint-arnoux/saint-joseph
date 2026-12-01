@@ -39,7 +39,7 @@ class ManageConsultation extends Page
             'totals' => ConsultationStats::totals(),
             'rows' => ConsultationStats::projects(),
             'comments' => ConsultationStats::comments(100, $this->commentProject),
-            'projects' => ConsultationProject::ordered()->get(),
+            'projects' => ConsultationProject::forResults()->get(),
         ];
     }
 

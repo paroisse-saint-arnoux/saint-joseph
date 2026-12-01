@@ -66,7 +66,7 @@
                 <tbody>
                     @foreach ($rows as $row)
                         <tr>
-                            <td><strong>{{ $row['project']->position }}. {{ $row['project']->name }}</strong><div class="sc-muted">{{ $row['project']->architect }}</div></td>
+                            <td><strong>{{ $row['project']->position }}. {{ $row['project']->name }}</strong><div class="sc-muted">{{ $row['project']->architect }}@unless ($row['project']->is_active) · retiré du vote @endunless</div></td>
                             <td class="sc-num">{{ $row['count'] }}</td>
                             <td>
                                 @if ($row['count'])

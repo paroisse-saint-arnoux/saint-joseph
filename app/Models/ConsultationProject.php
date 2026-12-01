@@ -31,6 +31,14 @@ class ConsultationProject extends Model
         return static::query()->where('is_active', true)->orderBy('position')->orderBy('id');
     }
 
+    /** Projets des résultats (admin, export) : proposés au vote ou ayant déjà reçu des avis, même s'ils ont été retirés du vote depuis. */
+    public static function forResults(): Builder
+    {
+        return static::query()
+            ->where(fn (Builder $q) => $q->where('is_active', true)->orWhereHas('votes'))
+            ->orderBy('position')->orderBy('id');
+    }
+
     public function architectPhotoUrl(): ?string
     {
         return Images::url($this->architect_photo);
