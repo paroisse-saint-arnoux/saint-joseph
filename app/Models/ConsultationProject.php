@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Projet finaliste du concours d'architecture, soumis à la consultation des paroissiens. */
 #[Table('consultation_projects')]
-#[Fillable(['position', 'name', 'architect', 'agency', 'architect_title', 'city', 'architect_photo', 'model_photo', 'is_active'])]
+#[Fillable(['position', 'name', 'architect', 'agency', 'architect_title', 'city', 'architect_photo', 'model_photo', 'details_url', 'is_active'])]
 class ConsultationProject extends Model
 {
     protected function casts(): array

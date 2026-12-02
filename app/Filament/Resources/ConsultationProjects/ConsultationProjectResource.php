@@ -58,6 +58,12 @@ class ConsultationProjectResource extends Resource
                     ->helperText('Ordre d\'affichage : idéalement celui des maquettes dans l\'exposition.'),
                 self::photo('model_photo', 1920)->label('Photo de la maquette')->columnSpanFull()
                     ->helperText('Affichée en haut de la page, pour que chacun vote sur le bon projet.'),
+                TextInput::make('details_url')->label('Lien « Voir le projet en détail »')->columnSpanFull()
+                    ->maxLength(500)
+                    ->regex('#^(https?://|/)\S+$#')
+                    ->validationMessages(['regex' => 'Saisissez une adresse complète (https://…) ou une adresse du site commençant par « / ».'])
+                    ->placeholder('/le-projet/architecture/…')
+                    ->helperText('Ouvert dans un nouvel onglet depuis la page de vote. Adresse complète ou adresse du site (ex. /le-projet/architecture/projet-1-…). Vide = pas de lien.'),
             ]),
             Section::make('Architecte')->columns(2)->schema([
                 TextInput::make('architect')->label('Nom de l\'architecte')->required()->maxLength(190),

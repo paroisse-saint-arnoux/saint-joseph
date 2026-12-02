@@ -57,10 +57,21 @@ class ConsultationTest extends TestCase
         $this->assertDatabaseHas('consultation_participants', ['email' => 'marie@example.com']);
 
         $this->get("/consultation/projet/{$first->id}")->assertOk()
-            // Projets anonymes : ni nom d'agence ni architecte, seulement « Projet 1 » et la maquette.
-            ->assertSee('Projet 1')->assertDontSee($first->name)->assertDontSee($first->architect)
+            // « Projet 1 », la maquette et le nom de l'agence (02/12/2026), mais pas celui de l'architecte.
+            ->assertSee('Projet 1 - '.$first->agency)->assertDontSee($first->architect)
             ->assertSee('Je n\'aime pas du tout')->assertSee('J\'aime beaucoup')
             ->assertSee('marie@example.com');
+    }
+
+    public function test_project_page_links_to_the_project_details_in_a_new_tab(): void
+    {
+        $this->identify();
+        $first = ConsultationProject::ordered()->first();
+        $first->update(['details_url' => '/le-projet/architecture/projet-1']);
+
+        $this->get("/consultation/projet/{$first->id}")->assertOk()
+            ->assertSee('Voir le projet en détail')
+            ->assertSee('href="/le-projet/architecture/projet-1" target="_blank" rel="noopener"', false);
     }
 
     public function test_participant_is_added_to_the_brevo_consultation_list(): void
@@ -155,7 +166,9 @@ class ConsultationTest extends TestCase
             $this->postJson("/consultation/projet/{$project->id}", ['overall' => -1]);
         }
         $this->get('/consultation')->assertRedirect('/consultation/merci');
-        $this->get('/consultation/merci')->assertOk()->assertSee('Merci pour votre avis')->assertSee('Plutôt pas');
+        $this->get('/consultation/merci')->assertOk()->assertSee('Merci pour votre avis')->assertSee('Plutôt pas')
+            // Le récapitulatif lève l'anonymat : nom de l'agence sous « Projet N ».
+            ->assertSee($projects[0]->agency);
     }
 
     public function test_closed_consultation_refuses_answers(): void

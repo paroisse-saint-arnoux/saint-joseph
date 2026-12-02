@@ -26,7 +26,13 @@
             @endif
         </figure>
 
-        <h1 class="cs-title">Projet {{ $index + 1 }}</h1>
+        <h1 class="cs-title">Projet {{ $index + 1 }}@if ($project->agency) - {{ $project->agency }}@endif</h1>
+
+        @if ($project->details_url)
+            <p class="cs-details-link">
+                <a href="{{ $project->details_url }}" target="_blank" rel="noopener">Voir le projet en détail<span class="visually-hidden"> (nouvel onglet)</span> ↗</a>
+            </p>
+        @endif
 
 
         <form method="POST" action="{{ route('consultation.save', $project) }}" class="cs-vote" data-vote>

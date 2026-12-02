@@ -16,9 +16,19 @@
             @php $overall = $votes[$p->id]->overall ?? null; @endphp
             <li>
                 <a href="{{ route('consultation.project', $p) }}">
-                    <span @class(['cs-nav-item', 'is-done' => $overall !== null])>{{ $i + 1 }}</span>
-                    <span class="cs-summary-name">Projet {{ $i + 1 }}</span>
-                    <span class="cs-summary-vote">{{ $overall === null ? 'Donner mon avis' : Consultation::SCALES['overall']['steps'][$overall] }}</span>
+                    @if ($p->modelPhotoUrl())
+                        <img class="cs-summary-photo" src="{{ $p->modelPhotoUrl() }}" alt="Maquette du projet {{ $i + 1 }}" loading="lazy">
+                    @endif
+                    <span class="cs-summary-row">
+                        <span @class(['cs-nav-item', 'is-done' => $overall !== null])>{{ $i + 1 }}</span>
+                        <span class="cs-summary-name">
+                            Projet {{ $i + 1 }}
+                            @if ($p->agency)
+                                <span class="cs-summary-agency">{{ $p->agency }}</span>
+                            @endif
+                        </span>
+                        <span class="cs-summary-vote">{{ $overall === null ? 'Donner mon avis' : Consultation::SCALES['overall']['steps'][$overall] }}</span>
+                    </span>
                 </a>
             </li>
         @endforeach
