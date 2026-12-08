@@ -222,6 +222,41 @@ class ConsultationTest extends TestCase
         $this->assertSame('Avis de a@example.com', $sheets['Réponses'][1][9]);
     }
 
+    public function test_admin_results_can_switch_scale_and_sort(): void
+    {
+        $projects = ConsultationProject::ordered()->get();
+        $p = ConsultationParticipant::create(['email' => 'a@example.com', 'token' => 'a']);
+        ConsultationVote::create(['participant_id' => $p->id, 'project_id' => $projects[0]->id, 'overall' => -1, 'aesthetic' => 2]);
+        ConsultationVote::create(['participant_id' => $p->id, 'project_id' => $projects[1]->id, 'overall' => 2, 'aesthetic' => -2]);
+
+        $aesthetic = ConsultationStats::projects('aesthetic')->keyBy(fn ($row) => $row['project']->id);
+        $this->assertSame(2.0, (float) $aesthetic[$projects[0]->id]['average']);
+        $this->assertSame(1, $aesthetic[$projects[1]->id]['distribution'][-2]);
+        $this->assertSame(1, $aesthetic[$projects[0]->id]['net']);
+        $this->assertSame(-1, $aesthetic[$projects[1]->id]['net']);
+        $this->assertNull($aesthetic[$projects[2]->id]['net']);
+
+        $this->actingAs(User::factory()->admin()->create());
+        $page = Livewire::test(ManageConsultation::class)
+            ->assertDontSee('Échelles de')->assertDontSee('Comment.')
+            ->call('sort', 'average');
+        $this->assertSame($projects[1]->id, $page->viewData('rows')[0]['project']->id);
+
+        $page->set('scale', 'aesthetic');
+        $this->assertSame($projects[0]->id, $page->viewData('rows')[0]['project']->id);
+
+        $page->call('sort', 'average'); // croissant
+        $rows = $page->viewData('rows');
+        $this->assertSame($projects[1]->id, $rows[0]['project']->id);
+        $this->assertNull($rows->last()['average']); // projets sans avis toujours en bas
+
+        $page->call('sort', 'average'); // retour à l'ordre des projets
+        $this->assertSame($projects[0]->id, $page->viewData('rows')[0]['project']->id);
+
+        $page->set('scale', 'overall')->call('sort', 'net');
+        $this->assertSame($projects[1]->id, $page->viewData('rows')[0]['project']->id);
+    }
+
     public function test_results_keep_projects_withdrawn_from_the_vote(): void
     {
         $projects = ConsultationProject::ordered()->get();

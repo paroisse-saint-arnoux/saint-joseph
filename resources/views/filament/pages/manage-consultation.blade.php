@@ -1,8 +1,9 @@
 @use('App\Support\Consultation')
 @php
-    $sign = fn ($v) => $v === null ? '—' : ($v > 0 ? '+' : '').number_format($v, 1, ',', ' ');
+    $sign = fn ($v) => $v === null ? '—' : ($v > 0 ? '+' : '').number_format($v, 2, ',', ' ');
     $colors = [-2 => '#A8432F', -1 => '#D4876A', 0 => '#8A8578', 1 => '#5B8BD0', 2 => '#2F5C9E'];
-    $steps = Consultation::SCALES['overall']['steps'];
+    $steps = Consultation::SCALES[$scale]['steps'];
+    $sortIcon = fn ($c) => $sortBy === $c ? ($sortDir === 'asc' ? '▲' : '▼') : '↕';
 @endphp
 <x-filament-panels::page>
     <style>
@@ -18,11 +19,28 @@
         .sc-bar { display: flex; gap: 2px; height: 18px; min-width: 180px; }
         .sc-bar span { display: block; height: 100%; border-radius: 3px; min-width: 0; }
         .sc-bar-empty { height: 18px; min-width: 180px; border-radius: 3px; background: #f3f4f6; }
-        .sc-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; color: #4b5563; margin-bottom: 10px; }
+        .sc-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; color: #4b5563; margin-top: 12px; }
+        .sc-sort { all: unset; cursor: pointer; white-space: nowrap; }
+        .sc-sort:hover, .sc-sort.is-active { color: #00204E; }
+        .sc-sort small { opacity: .6; margin-left: 3px; }
+        .sc-sort.is-active small { opacity: 1; }
+        .sc-select { border: 1px solid #e5e7eb; border-radius: 8px; padding: 4px 28px 4px 10px; font-size: .9rem; }
         .sc-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
         .sc-comment { padding: 12px 0; border-top: 1px solid #f1f1f1; }
         .sc-comment p { white-space: pre-line; margin: 4px 0 0; }
         .sc-muted { color: #6b7280; font-size: .85rem; }
+        /* Téléphone : le nom du projet sur sa propre ligne, au-dessus de la barre et des chiffres. */
+        @media (max-width: 640px) {
+            .sc-wrap { overflow-x: visible; }
+            .sc-table, .sc-table thead, .sc-table tbody { display: block; }
+            .sc-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; border-bottom: 1px solid #f3f3f3; padding: 10px 0; }
+            .sc-table thead tr { padding: 0 0 6px; border-bottom: 1px solid #eee; }
+            .sc-table th, .sc-table td { padding: 0; border: 0; }
+            .sc-table th { font-size: .8rem; white-space: normal; }
+            .sc-c-name { grid-column: 1 / -1; grid-row: 1; margin-bottom: 6px; }
+            th.sc-c-name, .sc-c-count, .sc-c-favorable, .sc-c-net { display: none; }
+            .sc-bar, .sc-bar-empty { min-width: 0; }
+        }
         .sc-closed { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 10px; padding: 10px 14px; }
     </style>
 
@@ -40,35 +58,34 @@
 
     <x-filament::section>
         <x-slot name="heading">Résultats par projet</x-slot>
-        <x-slot name="description">Échelles de −2 à +2. « Favorables » : part des avis à +1 ou +2. Les critères ne sont demandés qu'après l'avis général.</x-slot>
-
-        <div class="sc-legend" aria-label="Légende de la répartition">
-            @foreach ($steps as $v => $label)
-                <span><i style="background: {{ $colors[$v] }}"></i>{{ $v > 0 ? '+'.$v : $v }} {{ in_array($v, [-2, 0, 2]) ? '· '.$label : '' }}</span>
-            @endforeach
-        </div>
+        <x-slot name="afterHeader">
+            <select wire:model.live="scale" class="fi-select-input sc-select" aria-label="Échelle affichée">
+                @foreach (Consultation::SCALES as $key => $s)
+                    <option value="{{ $key }}">{{ $key === 'overall' ? 'Général' : $s['short'] }}</option>
+                @endforeach
+            </select>
+        </x-slot>
 
         <div class="sc-wrap">
             <table class="sc-table">
                 <thead>
                     <tr>
-                        <th>Projet</th>
-                        <th class="sc-num">Avis</th>
-                        <th>Répartition de l'avis général</th>
-                        <th class="sc-num">Moyenne</th>
-                        <th class="sc-num">Favorables</th>
-                        <th class="sc-num">Esthétique</th>
-                        <th class="sc-num">Spirituel</th>
-                        <th class="sc-num">Convivial</th>
-                        <th class="sc-num">Comment.</th>
+                        <th class="sc-c-name">Projet</th>
+                        <th class="sc-num sc-c-count">Avis</th>
+                        <th class="sc-c-bar">Répartition {{ $scale === 'overall' ? 'de l\'avis général' : '· '.Consultation::SCALES[$scale]['short'] }}</th>
+                        @foreach (['average' => 'Moyenne', 'favorable' => 'Favorables', 'net' => 'NPS'] as $col => $label)
+                            <th class="sc-num sc-c-{{ $col }}" @if ($col === 'net') title="Nombre de +2 moins nombre de −2 (à la manière d'un NPS)" @endif aria-sort="{{ $sortBy === $col ? ($sortDir === 'asc' ? 'ascending' : 'descending') : 'none' }}">
+                                <button type="button" wire:click="sort('{{ $col }}')" @class(['sc-sort', 'is-active' => $sortBy === $col])>{{ $label }}<small>{{ $sortIcon($col) }}</small></button>
+                            </th>
+                        @endforeach
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($rows as $row)
                         <tr>
-                            <td><strong>{{ $row['project']->position }}. {{ $row['project']->name }}</strong><div class="sc-muted">{{ $row['project']->architect }}@unless ($row['project']->is_active) · retiré du vote @endunless</div></td>
-                            <td class="sc-num">{{ $row['count'] }}</td>
-                            <td>
+                            <td class="sc-c-name"><strong>{{ $row['project']->position }}. {{ $row['project']->name }}</strong>@unless ($row['project']->is_active)<div class="sc-muted">retiré du vote</div>@endunless</td>
+                            <td class="sc-num sc-c-count">{{ $row['count'] }}</td>
+                            <td class="sc-c-bar">
                                 @if ($row['count'])
                                     <div class="sc-bar" role="img" aria-label="{{ collect($row['distribution'])->map(fn ($n, $v) => ($v > 0 ? '+'.$v : $v).' : '.$n)->join(', ') }}">
                                         @foreach ($row['distribution'] as $v => $n)
@@ -82,22 +99,25 @@
                                 @endif
                             </td>
                             <td class="sc-num"><strong>{{ $sign($row['average']) }}</strong></td>
-                            <td class="sc-num">{{ $row['favorable'] === null ? '—' : $row['favorable'].' %' }}</td>
-                            @foreach (['aesthetic', 'spiritual', 'convivial'] as $c)
-                                <td class="sc-num" title="{{ $row['criteria'][$c]['count'] }} réponse(s)">{{ $sign($row['criteria'][$c]['average']) }}</td>
-                            @endforeach
-                            <td class="sc-num">{{ $row['comments'] }}</td>
+                            <td class="sc-num sc-c-favorable">{{ $row['favorable'] === null ? '—' : $row['favorable'].' %' }}</td>
+                            <td class="sc-num sc-c-net" @if ($row['net'] !== null) title="{{ $row['distribution'][2] }} × +2, {{ $row['distribution'][-2] }} × −2 : {{ ($row['net'] > 0 ? '+' : '').round(100 * $row['net'] / $row['count']) }} % des avis" @endif>{{ $row['net'] === null ? '—' : ($row['net'] > 0 ? '+' : '').$row['net'] }}</td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
+        </div>
+
+        <div class="sc-legend" aria-label="Légende de la répartition">
+            @foreach ($steps as $v => $label)
+                <span><i style="background: {{ $colors[$v] }}"></i>{{ $v > 0 ? '+'.$v : $v }} {{ in_array($v, [-2, 0, 2]) ? '· '.$label : '' }}</span>
+            @endforeach
         </div>
     </x-filament::section>
 
     <x-filament::section>
         <x-slot name="heading">Commentaires</x-slot>
         <x-slot name="afterHeader">
-            <select wire:model.live="commentProject" class="fi-select-input" style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 4px 28px 4px 10px; font-size: .9rem;">
+            <select wire:model.live="commentProject" class="fi-select-input sc-select">
                 <option value="">Tous les projets</option>
                 @foreach ($projects as $p)
                     <option value="{{ $p->id }}">{{ $p->position }}. {{ $p->name }}</option>

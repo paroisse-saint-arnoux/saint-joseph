@@ -38,17 +38,19 @@ class ConsultationStats
     }
 
     /**
-     * Une ligne par projet : nombre d'avis, moyenne et répartition de l'avis général, moyenne de chaque critère.
+     * Une ligne par projet : nombre d'avis, moyenne et répartition de l'échelle choisie (avis général par défaut,
+     * ou l'un des critères), moyenne de chaque critère.
      *
      * @return Collection<int, array<string, mixed>>
      */
-    public static function projects(): Collection
+    public static function projects(string $scale = 'overall'): Collection
     {
+        $scale = in_array($scale, self::CRITERIA, true) ? $scale : 'overall';
         $votes = ConsultationVote::query()->get()->groupBy('project_id');
 
-        return ConsultationProject::forResults()->get()->map(function (ConsultationProject $project) use ($votes) {
+        return ConsultationProject::forResults()->get()->map(function (ConsultationProject $project) use ($votes, $scale) {
             $projectVotes = $votes->get($project->id, collect());
-            $overall = $projectVotes->pluck('overall')->filter(fn ($v) => $v !== null);
+            $overall = $projectVotes->pluck($scale)->filter(fn ($v) => $v !== null);
             $distribution = collect([-2, -1, 0, 1, 2])->mapWithKeys(fn ($v) => [$v => $overall->filter(fn ($o) => $o === $v)->count()]);
 
             return [
@@ -57,6 +59,8 @@ class ConsultationStats
                 'average' => $overall->isEmpty() ? null : round($overall->avg(), 2),
                 'favorable' => $overall->isEmpty() ? null : (int) round(100 * $overall->filter(fn ($v) => $v > 0)->count() / $overall->count()),
                 'distribution' => $distribution->all(),
+                // Nombre de +2 moins nombre de -2 (à la manière d'un NPS).
+                'net' => $overall->isEmpty() ? null : $distribution[2] - $distribution[-2],
                 'criteria' => collect(self::CRITERIA)->mapWithKeys(function ($c) use ($projectVotes) {
                     $values = $projectVotes->pluck($c)->filter(fn ($v) => $v !== null);
 

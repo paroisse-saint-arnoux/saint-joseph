@@ -38,12 +38,53 @@ class ManageConsultation extends Page
     /** Filtre des commentaires par projet (vide = tous). */
     public ?int $commentProject = null;
 
+    /** Échelle affichée dans le tableau des résultats : overall (avis général), aesthetic, spiritual ou convivial. */
+    public string $scale = 'overall';
+
+    /** Tri du tableau des résultats : null (ordre des projets), average, favorable ou net (+2 moins −2). */
+    public ?string $sortBy = null;
+
+    public string $sortDir = 'desc';
+
+    /** Clic sur l'en-tête Moyenne / Favorables / NPS : décroissant, puis croissant, puis ordre des projets. */
+    public function sort(string $column): void
+    {
+        if (! in_array($column, ['average', 'favorable', 'net'], true)) {
+            return;
+        }
+
+        if ($this->sortBy !== $column) {
+            [$this->sortBy, $this->sortDir] = [$column, 'desc'];
+        } elseif ($this->sortDir === 'desc') {
+            $this->sortDir = 'asc';
+        } else {
+            [$this->sortBy, $this->sortDir] = [null, 'desc'];
+        }
+    }
+
     public function getViewData(): array
     {
+        $scale = array_key_exists($this->scale, Consultation::SCALES) ? $this->scale : 'overall';
+        $rows = ConsultationStats::projects($scale);
+
+        if ($this->sortBy) {
+            // Projets sans avis toujours en bas, quel que soit le sens.
+            $rows = $rows->sort(function ($a, $b) {
+                $x = $a[$this->sortBy];
+                $y = $b[$this->sortBy];
+                if ($x === null || $y === null) {
+                    return ($x === null) <=> ($y === null);
+                }
+
+                return $this->sortDir === 'asc' ? $x <=> $y : $y <=> $x;
+            })->values();
+        }
+
         return [
             'open' => Consultation::isOpen(),
             'totals' => ConsultationStats::totals(),
-            'rows' => ConsultationStats::projects(),
+            'scale' => $scale,
+            'rows' => $rows,
             'comments' => ConsultationStats::comments(100, $this->commentProject),
             'projects' => ConsultationProject::forResults()->get(),
         ];
