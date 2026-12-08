@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\OilOrder;
 use App\Models\OilProduct;
-use App\Support\Croix;
+use App\Support\Phone;
 use App\Support\OilOrders;
 use App\Support\SpamGuard;
 use Illuminate\Http\Request;
@@ -73,7 +73,7 @@ class OilOrderController extends Controller
         if (! $quantities) {
             $errors['quantities'] = 'Choisissez au moins une bouteille.';
         }
-        if (! ($phone = Croix::normalizePhone($data['phone']))) {
+        if (! ($phone = Phone::normalize($data['phone']))) {
             $errors['phone'] = 'Ce numéro de téléphone ne semble pas valide (exemple : 06 12 34 56 78).';
         }
         if ($errors) {

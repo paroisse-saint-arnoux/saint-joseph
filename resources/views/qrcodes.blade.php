@@ -9,9 +9,9 @@
     <title>QR codes et liens — Église Saint Joseph</title>
     <meta name="robots" content="noindex, nofollow">
     @include('partials.icons')
-    @vite(['resources/scss/croix.scss', 'resources/js/qrcodes.js'])
+    @vite(['resources/scss/qrcodes.scss', 'resources/js/qrcodes.js'])
 </head>
-<body class="croix croix-links">
+<body class="qrcodes">
 
 <main>
     <h1>QR codes et liens<em>.</em></h1>

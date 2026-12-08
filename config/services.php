@@ -40,7 +40,7 @@ return [
         'list_id' => (int) env('BREVO_LIST_ID', 2),
         // Liste « Consultation paroisse » : personnes ayant répondu à la consultation sur les projets d'architecture.
         'consultation_list_id' => (int) env('BREVO_CONSULTATION_LIST_ID', 6),
-        // Liste « Croix du Pape » : personnes inscrites sur /croix pour recevoir le lien de vote du concours S.O.S Calvaires.
+        // Liste « Croix du Pape » : inscrits du concours S.O.S Calvaires (page /croix supprimée le 08/12/2026), encore suivie dans « Emails et listes ».
         'croix_list_id' => (int) env('BREVO_CROIX_LIST_ID', 7),
         // Liste « Huile d'olive » : contacts inscrits depuis la page /huile (QR code des étiquettes).
         'huile_list_id' => (int) env('BREVO_HUILE_LIST_ID', 8),

@@ -1,6 +1,6 @@
 @php($n = fn ($v) => number_format((int) $v, 0, ',', ' '))
 <x-filament-widgets::widget>
-    <x-filament::section heading="Campagnes (30 derniers jours)" description="Visites arrivées par un lien marqué (emails Brevo, liens de la Croix du Pape…). Pour les emails, activer le suivi « Google Analytics » dans les réglages de la campagne Brevo.">
+    <x-filament::section heading="Campagnes (30 derniers jours)" description="Visites arrivées par un lien marqué (emails Brevo, QR codes et liens courts…). Pour les emails, activer le suivi « Google Analytics » dans les réglages de la campagne Brevo.">
         @if (! $configured)
             <p style="color:#6b7280; font-size:.875rem;">Statistiques non configurées : ajoutez MATOMO_TOKEN dans le fichier .env du serveur.</p>
         @elseif (empty($campaigns))

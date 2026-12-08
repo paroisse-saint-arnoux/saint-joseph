@@ -4,7 +4,6 @@ use App\Enums\Category;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\CroixController;
 use App\Http\Controllers\DonController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\HuileController;
@@ -65,11 +64,9 @@ Route::prefix('consultation')->name('consultation.')->controller(ConsultationCon
     Route::post('/projet/{project}', 'save')->middleware('throttle:consultation-save')->name('save');
 });
 
-// Concours S.O.S Calvaires « Que va devenir la Croix du Pape ? ».
-Route::get('/croix', [CroixController::class, 'show'])->name('croix');
-Route::post('/croix', [CroixController::class, 'store'])->middleware('throttle:croix-signup')->name('croix.store');
-Route::get('/croix/vote', [CroixController::class, 'vote'])->name('croix.vote');
+// Concours de la Croix du Pape terminé (page supprimée le 08/12/2026) : les liens déjà diffusés mènent à l'accueil.
 Route::redirect('/croix/liens', '/qrcodes', 301); // ancienne adresse du générateur de liens
+Route::redirect('/croix/{any?}', '/', 301)->where('any', '.*');
 
 // Générateur de liens UTM, liens courts et QR codes (public, non référencé).
 Route::get('/qrcodes', [QrCodeController::class, 'show'])->name('qrcodes');

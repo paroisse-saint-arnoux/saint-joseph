@@ -34,7 +34,7 @@ class UserForm
                 ->schema([
                     Checkbox::make('is_admin')
                         ->label('Administration générale')
-                        ->helperText('Accès à tout : utilisateurs, opérations spéciales (consultation, Croix du Pape…), contenu et ventes.')
+                        ->helperText('Accès à tout : utilisateurs, opérations spéciales (consultation…), contenu et ventes.')
                         // On ne peut pas se retirer soi-même ce droit (il ne resterait peut-être plus d'administrateur).
                         ->disabled(fn (?User $record) => $record?->is(auth()->user()))
                         ->live(),

@@ -1,4 +1,5 @@
-// Bandeau d'annonce en haut de l'accueil (ex. : concours de la Croix du Pape), au-dessus de l'en-tête fixe.
+// Bandeau d'annonce en haut d'une page (section « before-header » + classe has-top-banner sur <body>), au-dessus de l'en-tête fixe.
+// Inutilisé depuis la fin du concours de la Croix du Pape (08/12/2026), gardé pour une prochaine annonce.
 $top-banner-h: 42px;
 .top-banner {
   position: fixed; top: 0; left: 0; right: 0; z-index: 1001; height: $top-banner-h; display: flex; align-items: center; justify-content: center; gap: .4em;

@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
  * Page /qrcodes : lien vers une page publique du site avec balises UTM, raccourci en
  * sj.saint-arnoux.fr/{code} (config app.short_url), et son QR code. Balises : utm_source/utm_medium (liste SOURCES),
  * utm_campaign (proposé selon la page, modifiable), utm_content (facultatif).
- * La redirection du lien court n'enregistre rien : seule la page d'arrivée est comptée (Matomo, suivi de /croix).
+ * La redirection du lien court n'enregistre rien : seule la page d'arrivée est comptée (Matomo).
  */
 class ShortLinks
 {
@@ -56,8 +56,6 @@ class ShortLinks
                 route('privacy', absolute: false) => 'Confidentialité',
             ],
             'Opérations' => [
-                route('croix', absolute: false) => 'Croix du Pape',
-                route('croix.vote', absolute: false) => 'Croix du Pape — directement au site de vote',
                 route('huile', absolute: false) => 'Huile d\'olive',
                 route('huile.order', absolute: false) => 'Huile d\'olive — réserver des bouteilles',
                 route('consultation.start', absolute: false) => 'Consultation sur les projets d\'architecture',
@@ -84,7 +82,7 @@ class ShortLinks
         if ($path === '/commande-huile') {
             return 'huile';
         }
-        foreach (['croix', 'huile', 'consultation', 'don'] as $campaign) {
+        foreach (['huile', 'consultation', 'don'] as $campaign) {
             if ($path === "/$campaign" || str_starts_with($path, "/$campaign/")) {
                 return $campaign;
             }
@@ -100,7 +98,7 @@ class ShortLinks
      */
     public static function campaigns(): array
     {
-        return collect(['saint-joseph', 'don', 'croix', 'huile', 'consultation'])
+        return collect(['saint-joseph', 'don', 'huile', 'consultation'])
             ->merge(ShortLink::distinct()->orderBy('utm_campaign')->pluck('utm_campaign'))
             ->unique()->values()->all();
     }
@@ -140,7 +138,7 @@ class ShortLinks
         ]);
     }
 
-    /** 5 caractères dont au moins un chiffre : un code ne peut pas prendre la place d'une page du site (/croix, /huile…). */
+    /** 5 caractères dont au moins un chiffre : un code ne peut pas prendre la place d'une page du site (/huile, /don…). */
     private static function newCode(): string
     {
         do {

@@ -3,10 +3,6 @@
     "file": "assets/hanken-grotesk-9jBPE4aV.css",
     "src": "_hanken-grotesk-9jBPE4aV.css"
   },
-  "_latin-600-OZrqg6CG.css": {
-    "file": "assets/latin-600-OZrqg6CG.css",
-    "src": "_latin-600-OZrqg6CG.css"
-  },
   "_opsz-B5Un8056.css": {
     "file": "assets/opsz-B5Un8056.css",
     "src": "_opsz-B5Un8056.css"
@@ -128,26 +124,6 @@
       "assets/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2"
     ]
   },
-  "resources/js/croix.js": {
-    "file": "assets/croix-1b1kG6yC.js",
-    "name": "croix",
-    "src": "resources/js/croix.js",
-    "isEntry": true,
-    "css": [
-      "assets/hanken-grotesk-9jBPE4aV.css",
-      "assets/latin-600-OZrqg6CG.css"
-    ],
-    "assets": [
-      "assets/hanken-grotesk-cyrillic-ext-wght-normal-D_UHSL_T.woff2",
-      "assets/hanken-grotesk-vietnamese-wght-normal-CHiFlh_0.woff2",
-      "assets/hanken-grotesk-latin-ext-wght-normal-Dg-wlmqe.woff2",
-      "assets/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2",
-      "assets/cormorant-garamond-latin-500-normal-BsRWmXhO.woff2",
-      "assets/cormorant-garamond-latin-500-normal-zIXX3Q-H.woff",
-      "assets/cormorant-garamond-latin-600-normal-Co1r35X9.woff2",
-      "assets/cormorant-garamond-latin-600-normal-2CBVLo0M.woff"
-    ]
-  },
   "resources/js/huile.js": {
     "file": "assets/huile-faIOb7sB.js",
     "name": "huile",
@@ -168,23 +144,23 @@
     ]
   },
   "resources/js/qrcodes.js": {
-    "file": "assets/qrcodes-G4Hf9ttx.js",
+    "file": "assets/qrcodes-C_QGEUKF.js",
     "name": "qrcodes",
     "src": "resources/js/qrcodes.js",
     "isEntry": true,
     "css": [
-      "assets/hanken-grotesk-9jBPE4aV.css",
-      "assets/latin-600-OZrqg6CG.css"
+      "assets/qrcodes-OZrqg6CG.css",
+      "assets/hanken-grotesk-9jBPE4aV.css"
     ],
     "assets": [
-      "assets/hanken-grotesk-cyrillic-ext-wght-normal-D_UHSL_T.woff2",
-      "assets/hanken-grotesk-vietnamese-wght-normal-CHiFlh_0.woff2",
-      "assets/hanken-grotesk-latin-ext-wght-normal-Dg-wlmqe.woff2",
-      "assets/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2",
       "assets/cormorant-garamond-latin-500-normal-BsRWmXhO.woff2",
       "assets/cormorant-garamond-latin-500-normal-zIXX3Q-H.woff",
       "assets/cormorant-garamond-latin-600-normal-Co1r35X9.woff2",
-      "assets/cormorant-garamond-latin-600-normal-2CBVLo0M.woff"
+      "assets/cormorant-garamond-latin-600-normal-2CBVLo0M.woff",
+      "assets/hanken-grotesk-cyrillic-ext-wght-normal-D_UHSL_T.woff2",
+      "assets/hanken-grotesk-vietnamese-wght-normal-CHiFlh_0.woff2",
+      "assets/hanken-grotesk-latin-ext-wght-normal-Dg-wlmqe.woff2",
+      "assets/hanken-grotesk-latin-wght-normal-CaVRRdDk.woff2"
     ]
   },
   "resources/scss/app.scss": {
@@ -205,15 +181,6 @@
     "src": "resources/scss/consultation.scss",
     "isEntry": true
   },
-  "resources/scss/croix.scss": {
-    "file": "assets/croix-CBj-Fx92.css",
-    "name": "croix",
-    "names": [
-      "croix.css"
-    ],
-    "src": "resources/scss/croix.scss",
-    "isEntry": true
-  },
   "resources/scss/huile.scss": {
     "file": "assets/huile-1CtcZq_g.css",
     "name": "huile",
@@ -230,6 +197,15 @@
       "preview.css"
     ],
     "src": "resources/scss/preview.scss",
+    "isEntry": true
+  },
+  "resources/scss/qrcodes.scss": {
+    "file": "assets/qrcodes-CArYWssY.css",
+    "name": "qrcodes",
+    "names": [
+      "qrcodes.css"
+    ],
+    "src": "resources/scss/qrcodes.scss",
     "isEntry": true
   }
 }

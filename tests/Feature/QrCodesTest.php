@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Article;
-use App\Models\CroixVisitor;
 use App\Models\ShortLink;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -26,7 +25,7 @@ class QrCodesTest extends TestCase
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
             ->assertSee('<meta name="robots" content="noindex, nofollow">', false)
             ->assertSee('value="/don"', false)
-            ->assertSee('value="/croix"', false)
+            ->assertSee('value="/huile"', false)
             ->assertSee('value="'.parse_url($published->url(), PHP_URL_PATH).'"', false)
             ->assertSee('Article en ligne')
             ->assertDontSee('Brouillon secret')
@@ -34,17 +33,19 @@ class QrCodesTest extends TestCase
             ->assertDontSee('SJO2');
 
         $this->get('/croix/liens')->assertRedirect('/qrcodes')->assertStatus(301);
+        $this->get('/croix')->assertRedirect('/')->assertStatus(301);
+        $this->get('/croix/vote?utm_source=sms')->assertRedirect('/')->assertStatus(301);
         $this->get('/sitemap.xml')->assertDontSee('/qrcodes');
     }
 
     public function test_it_creates_a_short_link_and_its_qr_code(): void
     {
-        $response = $this->create(['target' => '/croix', 'source' => 'affiche', 'content' => 'Église du Rouret'])->assertOk();
+        $response = $this->create(['target' => '/huile', 'source' => 'affiche', 'content' => 'Église du Rouret'])->assertOk();
 
         $link = ShortLink::sole();
         $this->assertMatchesRegularExpression('/^[a-z2-9]{5}$/', $link->code);
         $this->assertMatchesRegularExpression('/\d/', $link->code);
-        $this->assertSame(url('/croix').'?utm_source=affiche&utm_medium=print&utm_campaign=croix&utm_content=eglise-du-rouret', $link->url);
+        $this->assertSame(url('/huile').'?utm_source=affiche&utm_medium=print&utm_campaign=huile&utm_content=eglise-du-rouret', $link->url);
         $response->assertJson(['short_url' => 'https://sj.saint-arnoux.fr/'.$link->code, 'url' => $link->url])
             ->assertJsonPath('png', fn ($png) => str_starts_with($png, 'data:image/png;base64,'))
             ->assertJsonPath('svg', fn ($svg) => str_contains($svg, '<svg'));
@@ -59,7 +60,7 @@ class QrCodesTest extends TestCase
         $this->assertStringContainsString('#00204E', $response->json('svg'));
 
         // Mêmes choix : même lien court.
-        $this->create(['target' => '/croix', 'source' => 'affiche', 'content' => 'eglise du rouret'])->assertJson(['short_url' => $link->shortUrl()]);
+        $this->create(['target' => '/huile', 'source' => 'affiche', 'content' => 'eglise du rouret'])->assertJson(['short_url' => $link->shortUrl()]);
         $this->assertSame(1, ShortLink::count());
     }
 
@@ -73,7 +74,7 @@ class QrCodesTest extends TestCase
 
     public function test_the_campaign_can_be_chosen(): void
     {
-        $this->get('/qrcodes')->assertSee('data-campaign="croix"', false)->assertSee('<option value="saint-joseph">', false);
+        $this->get('/qrcodes')->assertSee('data-campaign="huile"', false)->assertSee('<option value="saint-joseph">', false);
 
         $this->create(['target' => '/don', 'source' => 'flyer', 'campaign' => 'Noël 2026'])->assertOk()
             ->assertJson(['url' => url('/don').'?utm_source=flyer&utm_medium=print&utm_campaign=noel-2026']);
@@ -91,19 +92,18 @@ class QrCodesTest extends TestCase
         $this->create(['target' => 'https://example.com/', 'source' => 'affiche'])->assertJsonValidationErrors('target');
         $this->create(['target' => '/admin', 'source' => 'affiche'])->assertJsonValidationErrors('target');
         $this->create(['target' => parse_url($draft->url(), PHP_URL_PATH), 'source' => 'affiche'])->assertJsonValidationErrors('target');
-        $this->create(['target' => '/croix', 'source' => 'inconnu'])->assertJsonValidationErrors('source');
+        $this->create(['target' => '/huile', 'source' => 'inconnu'])->assertJsonValidationErrors('source');
         $this->assertSame(0, ShortLink::count());
     }
 
     public function test_the_short_link_redirects_without_counting_anything(): void
     {
-        $this->create(['target' => '/croix', 'source' => 'flyer']);
+        $this->create(['target' => '/huile', 'source' => 'flyer']);
         $link = ShortLink::sole();
 
         $response = $this->get('https://sj.saint-arnoux.fr/'.strtoupper($link->code));
         $response->assertRedirect($link->url)->assertStatus(302);
         $this->assertEmpty($response->headers->getCookies(), 'ni session ni cookie sur le domaine court');
-        $this->assertSame(0, CroixVisitor::count());
 
         // Autre adresse du domaine court : renvoyée vers le site.
         $site = rtrim(config('app.url'), '/');
